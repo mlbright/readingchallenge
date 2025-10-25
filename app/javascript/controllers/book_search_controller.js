@@ -58,7 +58,11 @@ export default class extends Controller {
   }
 
   displayResults(data) {
-    if (!data.resultlist || data.resultlist.length === 0) {
+    // LibraryThing API returns results nested in response object
+    const response = data.response || data
+    const resultlist = response.resultlist || []
+    
+    if (!resultlist || resultlist.length === 0) {
       this.resultsTarget.innerHTML = `
         <p class="no-results">No results found. Try a different search or <a href="#" data-action="click->book-search#toggleManual">enter book details manually</a>.</p>
       `
@@ -78,7 +82,7 @@ export default class extends Controller {
         </tr>
       </thead>
       <tbody>
-        ${data.resultlist.map(result => this.createResultRow(result)).join("")}
+        ${resultlist.map(result => this.createResultRow(result)).join("")}
       </tbody>
     `
     
@@ -87,7 +91,7 @@ export default class extends Controller {
 
     const resultInfo = document.createElement("p")
     resultInfo.className = "result-info"
-    resultInfo.textContent = `Showing ${data.resultlist.length} of ${data.results} results`
+    resultInfo.textContent = `Showing ${resultlist.length} of ${response.results || resultlist.length} results`
     this.resultsTarget.insertBefore(resultInfo, table)
   }
 
