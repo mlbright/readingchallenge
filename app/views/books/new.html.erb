@@ -1,8 +1,55 @@
-<div class="form-container">
+<div class="form-container" data-controller="book-search" data-book-search-search-url-value="<%= search_talpa_challenge_books_path(@challenge) %>">
   <h2>Add a New Book to <%= @challenge.name %></h2>
-  <p class="form-subtitle">Track your reading progress in this challenge</p>
+  <p class="form-subtitle">Search for a book or enter details manually</p>
 
-  <%= form_with model: [@challenge, @book], local: true do |f| %>
+  <!-- Search Section -->
+  <div class="search-section">
+    <h3>Search Talpa Database</h3>
+    <div class="search-form">
+      <div class="form-group">
+        <label for="book-search-query">Search by title or author</label>
+        <div class="search-input-group">
+          <input 
+            type="text" 
+            id="book-search-query"
+            data-book-search-target="query"
+            class="form-control"
+            placeholder="e.g., Hampton Sides, The Martian, Dune"
+            data-action="keydown.enter->book-search#search"
+          />
+          <button 
+            type="button" 
+            class="btn btn-primary"
+            data-book-search-target="searchButton"
+            data-action="click->book-search#search"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+      
+      <div class="error-message hidden" data-book-search-target="error"></div>
+      <div class="search-results" data-book-search-target="results"></div>
+    </div>
+
+    <div class="divider">
+      <span>OR</span>
+    </div>
+
+    <button 
+      type="button" 
+      class="btn btn-secondary"
+      data-action="click->book-search#toggleManual"
+    >
+      Enter Book Details Manually
+    </button>
+  </div>
+
+  <!-- Manual Entry Form (initially hidden) -->
+  <div class="manual-entry-form hidden" data-book-search-target="manualForm">
+    <h3>Book Details</h3>
+
+    <%= form_with model: [@challenge, @book], local: true do |f| %>
     <% if @book.errors.any? %>
       <div class="error-messages">
         <h3><%= pluralize(@book.errors.count, "error") %> prohibited this book from being saved:</h3>
@@ -16,12 +63,12 @@
 
     <div class="form-group">
       <%= f.label :title %>
-      <%= f.text_field :title, required: true, class: "form-control", placeholder: "Enter the book title" %>
+      <%= f.text_field :title, required: true, class: "form-control", placeholder: "Enter the book title", data: { book_search_target: "title" } %>
     </div>
 
     <div class="form-group">
       <%= f.label :author %>
-      <%= f.text_field :author, required: true, class: "form-control", placeholder: "Enter the author name" %>
+      <%= f.text_field :author, required: true, class: "form-control", placeholder: "Enter the author name", data: { book_search_target: "author" } %>
     </div>
 
     <div class="form-group">
@@ -51,4 +98,5 @@
       <%= link_to "Cancel", @challenge, class: "btn" %>
     </div>
   <% end %>
+  </div>
 </div>

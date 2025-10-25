@@ -32,6 +32,9 @@ Rails.application.routes.draw do
     end
 
     resources :books do
+      collection do
+        post "search_talpa"
+      end
       resources :votes, only: [ :create, :destroy ]
     end
   end

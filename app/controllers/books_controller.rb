@@ -3,7 +3,7 @@ class BooksController < ApplicationController
   before_action :set_challenge
   before_action :set_book, only: [ :show, :edit, :update, :destroy ]
   before_action :authorize_user, only: [ :edit, :update, :destroy ]
-  before_action :check_participation, only: [ :new, :create ]
+  before_action :check_participation, only: [ :new, :create, :search_talpa ]
 
   def index
     @books = @challenge.books.includes(:user).order(created_at: :desc)
@@ -44,6 +44,24 @@ class BooksController < ApplicationController
     @book.destroy
     flash[:notice] = "Book successfully deleted!"
     redirect_to challenge_books_path(@challenge)
+  end
+
+  def search_talpa
+    query = params[:query]
+    
+    if query.blank?
+      render json: { error: "Query cannot be empty" }, status: :unprocessable_entity
+      return
+    end
+
+    service = TalpaApiService.new
+    result = service.search(query, page: params[:page] || 1, limit: params[:limit] || 20)
+
+    if result[:error]
+      render json: { error: result[:error] }, status: :unprocessable_entity
+    else
+      render json: result
+    end
   end
 
   private
