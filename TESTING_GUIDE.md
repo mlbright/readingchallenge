@@ -1,11 +1,11 @@
-# Testing Guide: Talpa Book Search Feature
+# Testing Guide: Talpa Book Search Feature (via LibraryThing)
 
 ## Prerequisites
 
 Before testing, ensure:
 
 1. ✅ `bundle install` has been run
-2. ✅ `.env` file exists with valid `TALPA_API_KEY`
+2. ✅ `.env` file exists with valid `LIBRARYTHING_API_TOKEN`
 3. ✅ Rails server is running
 4. ✅ You're logged in to the application
 5. ✅ You have access to a reading challenge
@@ -15,16 +15,30 @@ Before testing, ensure:
 ### 1. Basic Search Functionality
 
 **Steps:**
+
 1. Navigate to a challenge
 2. Click "Add Book" or equivalent
 3. Enter "Hampton Sides" in the search field
 4. Click "Search" or press Enter
 
 **Expected Result:**
+
 - Search button shows "Searching..." briefly
 - Results table appears with multiple books
 - Each row shows: rank, title, work ID, ISBNs, and Select button
 - Result info shows "Showing X of Y results"
+
+### 1b. Natural Language Search
+
+**Steps:**
+
+1. Enter "astronaut stranded on mars" in the search field
+2. Click "Search"
+
+**Expected Result:**
+
+- Results include "The Martian" and similar books
+- LibraryThing's natural language processing returns relevant results
 
 ### 2. Book Selection
 
@@ -71,14 +85,34 @@ Before testing, ensure:
 ### 6. API Error Handling
 
 **Steps:**
+
 1. Stop the server
-2. Edit `.env` and set `TALPA_API_KEY=invalid_key`
+2. Edit `.env` and set `LIBRARYTHING_API_TOKEN=invalid_token`
 3. Restart server
 4. Perform a search
 
 **Expected Result:**
-- Error message appears (e.g., "Invalid API key" or "API request failed")
+
+- Error message appears: "API token does not exist or is deleted"
 - Manual entry option remains available
+
+### 6b. Rate Limiting Test
+
+**Steps:**
+
+1. Perform many searches rapidly in succession
+
+**Expected Result:**
+
+- If rate limit is hit, error appears: "Rate limit exceeded. Please try again in a few moments."
+- This is LibraryThing error code 102
+
+### 6c. Daily Quota Test
+
+**Expected Result (if quota exceeded):**
+
+- Error message: "Daily API quota exceeded. Please try again tomorrow."
+- This is LibraryThing error code 101
 
 ### 7. Form Submission After Selection
 
@@ -176,10 +210,27 @@ Test in:
 
 ## Security Verification
 
-1. **Inspect Network Tab**: Verify API key is NOT sent to client
+1. **Inspect Network Tab**: Verify API token is NOT sent to client (only query params to Rails server)
 2. **Check .gitignore**: Ensure `.env` is listed
 3. **CSRF Protection**: Verify AJAX requests include CSRF token
 4. **Input Sanitization**: HTML in results is properly escaped
+5. **LibraryThing Token**: Verify token is only used server-side in TalpaApiService
+
+## Additional LibraryThing-Specific Tests
+
+### Search Capabilities
+
+Test the natural language capabilities:
+
+- "astronaut stranded on mars" → Should find "The Martian"
+- "1980s teen movies" → Should find relevant movies (LibraryThing searches books, music, AND movies)
+- Author names: "Hampton Sides" → Should return all books by this author
+
+### API Limits
+
+- Maximum 50 results per request (test with `limit=100`, should cap at 50)
+- Pagination works correctly with multiple pages
+- Caching: Identical searches should be fast (LibraryThing caches by default)
 
 ## Rollback Plan
 

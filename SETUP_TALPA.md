@@ -1,4 +1,4 @@
-# Quick Setup for Talpa Search Feature
+# Quick Setup for Talpa Search Feature (via LibraryThing)
 
 Follow these steps to enable the Talpa book search feature:
 
@@ -16,13 +16,13 @@ Create a `.env` file in the root directory:
 cp .env.example .env
 ```
 
-Then edit `.env` and add your Talpa API key:
+Then edit `.env` and add your LibraryThing API token:
 
 ```env
-TALPA_API_KEY=your_actual_api_key_here
+LIBRARYTHING_API_TOKEN=your_actual_api_token_here
 ```
 
-> **Note**: Get your API key from the Talpa API service at https://talpa.dev
+> **Note**: Get your API token from LibraryThing at <https://www.librarything.com/services/keys.php>
 
 ## 3. Restart Your Server
 
@@ -43,15 +43,27 @@ bin/rails server
 
 ## Troubleshooting
 
-### "API key not configured" error
+### "API token not configured" error
+
 - Make sure `.env` file exists
-- Verify `TALPA_API_KEY` is set in `.env`
+- Verify `LIBRARYTHING_API_TOKEN` is set in `.env`
 - Restart the Rails server after changing `.env`
 
 ### Search returns no results
-- Verify your API key is valid
-- Check that the Talpa API service is accessible
-- Try a different search term (e.g., "Hampton Sides", "The Martian")
+
+- Verify your API token is valid at <https://www.librarything.com/services/keys.php>
+- Check that the LibraryThing API service is accessible
+- Try a different search term (e.g., "Hampton Sides", "The Martian", "astronaut stranded on mars")
+
+### "Daily API quota exceeded" error
+
+- LibraryThing has daily usage limits (error code 101)
+- Wait until the next day or contact LibraryThing for quota increase
+
+### "Rate limit exceeded" error
+
+- You're making requests too quickly (error code 102)
+- Wait a few moments before searching again
 
 ### JavaScript not working
 - Clear your browser cache
